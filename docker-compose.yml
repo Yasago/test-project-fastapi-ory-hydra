@@ -1,0 +1,62 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: hydra
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hydra -d hydra"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [hydra-net]
+
+  hydra-migrate:
+    image: oryd/hydra:v2.2.0
+    command: migrate sql -e --yes
+    environment:
+      DSN: postgres://postgres:postgres@postgres:5432/hydra?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [hydra-net]
+
+  hydra:
+    image: oryd/hydra:v2.2.0
+    command: serve all --dev -c /etc/hydra/hydra.yml
+    depends_on:
+      hydra-migrate:
+        condition: service_completed_successfully
+    environment:
+      DSN: postgres://postgres:postgres@postgres:5432/hydra?sslmode=disable
+    volumes:
+      - ./hydra/hydra.yml:/etc/hydra/hydra.yml:ro
+    ports:
+      - "4444:4444"
+      - "4445:4445"
+    networks: [hydra-net]
+
+  fastapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      HYDRA_PUBLIC_URL: http://hydra:4444
+      HYDRA_ADMIN_URL: http://hydra:4445
+      POLICIES_PATH: /app/app/policies.json
+    depends_on:
+      - hydra
+    ports:
+      - "8000:8000"
+    networks: [hydra-net]
+
+networks:
+  hydra-net:
+
+volumes:
+  pgdata:

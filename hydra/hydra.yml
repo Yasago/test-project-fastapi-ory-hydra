@@ -1,0 +1,22 @@
+serve:
+  public:
+    port: 4444
+    host: 0.0.0.0
+  admin:
+    port: 4445
+    host: 0.0.0.0
+
+urls:
+  self:
+    issuer: http://localhost:4444
+  consent: http://127.0.0.1:9999/consent
+  login: http://127.0.0.1:9999/login
+  logout: http://127.0.0.1:9999/logout
+  identity_provider:
+    publicUrl: http://localhost:4444
+
+oauth2:
+  expose_internal_errors: true
+
+log:
+  level: info
