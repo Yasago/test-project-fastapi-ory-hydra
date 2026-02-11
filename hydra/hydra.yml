@@ -8,12 +8,12 @@ serve:
 
 urls:
   self:
-    issuer: http://localhost:4444
-  login: http://127.0.0.1:5555/login
-  logout: http://127.0.0.1:5555/logout
-  consent: http://127.0.0.1:5555/consent
+    issuer: http://127.0.0.1:4444
+  login: http://127.0.0.1:8000/login
+  logout: http://127.0.0.1:8000/logout
+  consent: http://127.0.0.1:8000/consent
   identity_provider:
-    publicUrl: http://localhost:4444
+    publicUrl: http://127.0.0.1:4444
 
 oauth2:
   expose_internal_errors: true

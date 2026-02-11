@@ -1,0 +1,23 @@
+{
+  "policies": [
+    {
+      "name": "public_read",
+      "effect": "allow",
+      "resource": "/public",
+      "actions": ["GET"],
+      "conditions": {
+        "scopes_any": ["read:public"]
+      }
+    },
+    {
+      "name": "admin_read",
+      "effect": "allow",
+      "resource": "/admin",
+      "actions": ["GET"],
+      "conditions": {
+        "scopes_any": ["read:admin"],
+        "roles_any": ["admin"]
+      }
+    }
+  ]
+}
