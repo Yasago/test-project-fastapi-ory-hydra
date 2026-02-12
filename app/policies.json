@@ -4,19 +4,33 @@
       "name": "public_read",
       "effect": "allow",
       "resource": "/public",
-      "actions": ["GET"],
+      "actions": [
+        "GET"
+      ],
       "conditions": {
-        "scopes_any": ["read:public"]
+        "scopes": [
+          "read:public"
+        ],
+        "roles": [
+          "public",
+          "admin"
+        ]
       }
     },
     {
       "name": "admin_read",
       "effect": "allow",
       "resource": "/admin",
-      "actions": ["GET"],
+      "actions": [
+        "GET"
+      ],
       "conditions": {
-        "scopes_any": ["read:admin"],
-        "roles_any": ["admin"]
+        "scopes": [
+          "read:admin"
+        ],
+        "roles": [
+          "admin"
+        ]
       }
     }
   ]
