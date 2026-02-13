@@ -10,6 +10,8 @@ test:
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - cp "$TEST_ENVIRONMENT_FILE" .env
   script:
     - docker compose up -d --build
     - docker compose exec -T fastapi pytest -q -m integration
