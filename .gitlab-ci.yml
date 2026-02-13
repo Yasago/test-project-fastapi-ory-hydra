@@ -1,16 +1,17 @@
-stages: [test]
+stages:
+  - test
 
-pytest:
+test:
   stage: test
-  image: python:3.12-slim
-  cache:
-    paths:
-      - .cache/pip
+  image: docker:27.0.3
+  services:
+    - name: docker:27.0.3-dind
+      alias: docker
   variables:
-    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
-  before_script:
-    - python -V
-    - pip install --upgrade pip
-    - pip install -r requirements.txt
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
   script:
-    - pytest -q
+    - docker compose -d --build
+    - docker compose exec -T fastapi pytest -q -m integration
+  after_script:
+    - docker compose down -v
