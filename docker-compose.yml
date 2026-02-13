@@ -6,13 +6,13 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: hydra
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hydra -d hydra"]
+      test: [ "CMD-SHELL", "pg_isready -U hydra -d hydra" ]
       interval: 3s
       timeout: 3s
       retries: 30
     volumes:
       - pgdata:/var/lib/postgresql/data
-    networks: [hydra-net]
+    networks: [ hydra-net ]
 
   hydra-migrate:
     image: oryd/hydra:v2.3.0
@@ -22,7 +22,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    networks: [hydra-net]
+    networks: [ hydra-net ]
 
   hydra:
     image: oryd/hydra:v2.3.0
@@ -38,21 +38,19 @@ services:
       - "4444:4444"
       - "4445:4445"
       - "5555:5555"
-    networks: [hydra-net]
+    networks: [ hydra-net ]
 
   fastapi:
     build:
       context: .
       dockerfile: Dockerfile
-    environment:
-      HYDRA_PUBLIC_URL: http://hydra:4444
-      HYDRA_ADMIN_URL: http://hydra:4445
-      POLICIES_PATH: /app/app/policies.json
+    env_file:
+      - .env
     depends_on:
       - hydra
     ports:
       - "8000:8000"
-    networks: [hydra-net]
+    networks: [ hydra-net ]
 
 networks:
   hydra-net:

@@ -2,10 +2,12 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+
 class Decision:
-    allowed: bool
-    policy: Optional[str] = None
-    reason: Optional[str] = None
+    def __init__(self, allowed: bool, policy: Optional[str] = None, reason: Optional[str] = None):
+        self.allowed = allowed
+        self.policy = policy
+        self.reason = reason
 
 
 def load_policies(path: str) -> Dict[str, Any]:

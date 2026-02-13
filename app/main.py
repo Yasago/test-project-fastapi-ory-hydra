@@ -7,7 +7,8 @@ from app.abac import load_policies, evaluate, extract_attrs
 
 app = FastAPI()
 
-HYDRA_ADMIN_URL = os.getenv("HYDRA_ADMIN_URL", "http://hydra:4445")
+HYDRA_HOST = os.getenv("HYDRA_HOST", "hydra")
+HYDRA_ADMIN_URL = f"http://{HYDRA_HOST}:4445"
 POLICIES_PATH = os.getenv("POLICIES_PATH", "app/policies.json")
 
 policies_doc = load_policies(POLICIES_PATH)

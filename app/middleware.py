@@ -17,11 +17,22 @@ def _extract_bearer(request: Request) -> Optional[str]:
 
 
 class HydraAuthMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app, hydra_admin_url: str):
+    def __init__(
+            self,
+            app,
+            hydra_admin_url: str,
+            public_paths: Optional[Set[str]] = None
+    ):
         super().__init__(app)
         self.hydra_admin_url = hydra_admin_url
+        self.public_paths = public_paths or set()
 
     async def dispatch(self, request: Request, call_next):
+        path = request.url.path
+
+        if path in self.public_paths:
+            return await call_next(request)
+
         token = _extract_bearer(request)
         if not token:
             return JSONResponse({"detail": "Missing Bearer token"}, status_code=401)
