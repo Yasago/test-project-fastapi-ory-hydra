@@ -3,7 +3,7 @@ import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import RedirectResponse, JSONResponse
 from app.middleware import HydraAuthMiddleware
-from app.abac import load_policies, evaluate, extract_attrs
+from app.abac import load_policies, evaluate, extract_scopes
 
 app = FastAPI()
 
@@ -46,6 +46,9 @@ async def consent(consent_challenge: str, request: Request):
         cr.raise_for_status()
         requested = cr.json().get("requested_scope", [])
 
+        if role != "admin":
+            requested = [s for s in requested if s != "read:admin"]
+
         r = await c.put(
             f"{HYDRA_ADMIN_URL}/admin/oauth2/auth/requests/consent/accept",
             params={"consent_challenge": consent_challenge},
@@ -53,7 +56,6 @@ async def consent(consent_challenge: str, request: Request):
                 "grant_scope": requested,
                 "remember": True,
                 "remember_for": 3600,
-                "session": {"access_token": {"roles": [role], "tenant": "acme"}},
             },
         )
         r.raise_for_status()
@@ -74,14 +76,10 @@ async def public(request: Request):
     if denied:
         return denied
 
-    attrs = extract_attrs(request.state.token)
     return {
         "ok": True,
         "endpoint": "public",
-        "sub": attrs["sub"],
-        "scopes": attrs["scope_list"],
-        "roles": attrs["roles"],
-        "tenant": attrs["tenant"],
+        "scopes": extract_scopes(request.state.token)
     }
 
 
@@ -91,12 +89,8 @@ async def admin(request: Request):
     if denied:
         return denied
 
-    attrs = extract_attrs(request.state.token)
     return {
         "ok": True,
         "endpoint": "admin",
-        "sub": attrs["sub"],
-        "scopes": attrs["scope_list"],
-        "roles": attrs["roles"],
-        "tenant": attrs["tenant"],
+        "scopes": extract_scopes(request.state.token)
     }

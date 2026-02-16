@@ -37,7 +37,6 @@ services:
     ports:
       - "4444:4444"
       - "4445:4445"
-      - "5555:5555"
     networks: [ hydra-net ]
 
   fastapi:

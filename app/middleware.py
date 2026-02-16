@@ -1,13 +1,12 @@
 from typing import Optional, Dict, Any, Set
-
 import httpx
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
 
-def _extract_bearer(request: Request) -> Optional[str]:
-    auth = request.headers.get("authorization") or request.headers.get("Authorization")
+def extract_bearer(request: Request) -> Optional[str]:
+    auth = request.headers.get("Authorization")
     if not auth:
         return None
     parts = auth.split()
@@ -33,7 +32,7 @@ class HydraAuthMiddleware(BaseHTTPMiddleware):
         if path in self.public_paths:
             return await call_next(request)
 
-        token = _extract_bearer(request)
+        token = extract_bearer(request)
         if not token:
             return JSONResponse({"detail": "Missing Bearer token"}, status_code=401)
 

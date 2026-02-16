@@ -8,12 +8,11 @@ serve:
 
 urls:
   self:
-    issuer: http://hydra:4444
-  login: http://fastapi:8000/login
-  logout: http://fastapi:8000/logout
-  consent: http://fastapi:8000/consent
+    issuer: http://192.168.0.99:4444
+  login: http://192.168.0.99:8000/login
+  consent: http://192.168.0.99:8000/consent
   identity_provider:
-    publicUrl: http://hydra:4444
+    publicUrl: http://192.168.0.99:4444
 
 oauth2:
   expose_internal_errors: true
