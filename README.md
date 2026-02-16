@@ -67,4 +67,4 @@ HTTP/1.1 200 OK
 На вм создан клиент
 
 Выполняем:
-pytest -q test_2.py
+pytest -q test_access.py
